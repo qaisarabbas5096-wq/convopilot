@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ConvoPilot - Sales Call Analyzer</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f7fb;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .container {
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      width: 90%;
+      max-width: 600px;
+    }
+    h1 {
+      text-align: center;
+      color: #333;
+    }
+    .upload-box {
+      margin-top: 20px;
+      text-align: center;
+    }
+    input[type="file"] {
+      display: none;
+    }
+    label {
+      display: inline-block;
+      background: #007bff;
+      color: white;
+      padding: 12px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    label:hover {
+      background: #0056b3;
+    }
+    .loading {
+      display: none;
+      margin-top: 20px;
+      text-align: center;
+      font-weight: bold;
+      color: #555;
+    }
+    .result {
+      margin-top: 25px;
+      padding: 15px;
+      border-radius: 8px;
+      background: #f9fafc;
+      border: 1px solid #ddd;
+    }
+    .result h3 {
+      margin-top: 0;
+      color: #444;
+    }
+    pre {
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🎧 ConvoPilot</h1>
+    <p style="text-align:center; color:#555;">Upload a sales call recording and get instant AI insights.</p>
+
+    <div class="upload-box">
+      <form id="uploadForm">
+        <input type="file" id="fileInput" name="file" accept="audio/*" required />
+        <label for="fileInput">Choose Audio File</label>
+      </form>
+    </div>
+
+    <div class="loading" id="loading">⏳ Processing your call... Please wait</div>
+
+    <div class="result" id="result" style="display:none;">
+      <h3>Transcript</h3>
+      <pre id="transcript"></pre>
+
+      <h3>AI Analysis</h3>
+      <pre id="analysis"></pre>
+    </div>
+  </div>
+
+  <script>
+    const fileInput = document.getElementById("fileInput");
+    const loading = document.getElementById("loading");
+    const resultBox = document.getElementById("result");
+    const transcriptEl = document.getElementById("transcript");
+    const analysisEl = document.getElementById("analysis");
+
+    fileInput.addEventListener("change", async () => {
+      const file = fileInput.files[0];
+      if (!file) return;
+
+      loading.style.display = "block";
+      resultBox.style.display = "none";
+
+      const formData = new FormData();
+      formData.append("file", file);
+
+      try {
+        const response = await fetch("http://127.0.0.1:8000/upload-audio/", {
+          method: "POST",
+          body: formData,
+        });
+        const data = await response.json();
+
+        loading.style.display = "none";
+        resultBox.style.display = "block";
+
+        transcriptEl.textContent = data.transcript || "No transcript available.";
+        analysisEl.textContent = data.analysis || "No analysis available.";
+      } catch (err) {
+        loading.style.display = "none";
+        alert("Error: " + err.message);
+      }
+    });
+  </script>
+</body>
+</html>
