@@ -86,3 +86,4 @@ ConvoPilot_MVP_v2/
 ---
 
 Made with ❤️ using FastAPI + OpenAI + Vanilla JS  
+"# convopilot" 
